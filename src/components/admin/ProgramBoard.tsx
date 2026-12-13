@@ -262,7 +262,7 @@ export default function ProgramBoard({ items }: { items: BoardItem[] }) {
         <div className="min-w-[240px] flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h3 className="text-[18px] font-medium text-ink">
-              Informasi Sinkronisasi Dapodik &amp; Kurikulum Merdeka
+              Informasi Daya Tampung &amp; Kurikulum Merdeka
             </h3>
             <span className="rounded-md bg-chip px-2 py-1 text-[11px] font-semibold text-forest">
               Aktif &amp; Terverifikasi

@@ -23,7 +23,9 @@ import { getBiodataState } from "@/lib/biodata";
 import { nomorRegistrasi } from "@/lib/biodata-schema";
 import { MAPEL_CBT, formatSisa, labelSesi } from "@/lib/cbt-config";
 import { getPercobaan, getSesiUntukSiswa } from "@/lib/cbt";
+import { getPembayaran } from "@/lib/pembayaran";
 import { HELPDESK } from "@/lib/jadwal-config";
+import { KONTAK } from "@/lib/spmb-info";
 
 export const metadata = { title: "Jadwal & Tes | SMK Citra Negara" };
 
@@ -60,9 +62,10 @@ export default async function JadwalPage() {
 
   const percobaan = await getPercobaan(session.id);
   const sesi = await getSesiUntukSiswa(session.id);
+  const bayar = await getPembayaran(session.id);
+  const lunas = bayar.status === "lunas";
 
   const noReg = nomorRegistrasi(session.id);
-  const token = `CN-CBT-${noReg.split("-").pop()}`;
   const selesai = percobaan?.status === "selesai";
   const berjalan = percobaan?.status === "berjalan";
   const penuh = Boolean(sesi && !percobaan && sesi.terisi >= sesi.kuota);
@@ -71,7 +74,7 @@ export default async function JadwalPage() {
     ? "selesai"
     : berjalan
       ? "lanjut"
-      : !sesi
+      : !lunas ? "bayar" : !sesi
         ? "kosong"
         : sesi.status === "dibuka"
           ? penuh
@@ -88,7 +91,7 @@ export default async function JadwalPage() {
     ? { t: "Ujian Selesai Dikerjakan", c: "bg-chip text-forest", d: "bg-forest" }
     : berjalan
       ? { t: "Sedang Dikerjakan", c: "bg-[#fff1b8] text-[#8a5a00]", d: "bg-orange-500 animate-pulse" }
-      : mode === "mulai"
+       : mode === "bayar" ? { t: "Pembayaran Belum Lunas", c: "bg-red-100 text-[#c00000]", d: "bg-[#c00000]" } : mode === "mulai"
         ? { t: "Tersedia / Siap Dikerjakan", c: "bg-chip text-forest", d: "bg-forest" }
         : mode === "ditutup" || mode === "penuh"
           ? { t: mode === "penuh" ? "Kuota Sesi Penuh" : "Sesi Telah Ditutup", c: "bg-pastel text-ink/70", d: "bg-ink/40" }
@@ -144,7 +147,7 @@ export default async function JadwalPage() {
             {badge.t}
           </span>
           <span className="text-[12px] text-ink/75">
-            Token Sesi: <span className="font-mono font-bold text-ink">{token}</span>
+            No. Peserta: <span className="font-mono font-bold text-ink">{noReg}</span>
           </span>
         </div>
 
@@ -166,6 +169,26 @@ export default async function JadwalPage() {
             <CircleCheck size={17} className="mt-0.5 shrink-0" />
             Jawaban Anda sudah dikumpulkan pada pukul {percobaan.selesai} WIB ({percobaan.terjawab} dari {percobaan.total} soal terjawab). Nilai CBT akan diumumkan bersama hasil seleksi.
           </p>
+        )}
+
+                {!lunas && !selesai && !berjalan && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-red-50 px-4 py-3 text-[13.5px] text-[#c00000]">
+            <p className="flex items-start gap-2">
+              <Clock size={17} className="mt-0.5 shrink-0" />
+              <span>
+                {bayar.status === "menunggu_verifikasi"
+                  ? "Pembayaran Anda sedang diverifikasi panitia. Ujian dapat diikuti setelah pembayaran dinyatakan lunas."
+                  : "Ujian hanya dapat diikuti peserta yang pembayarannya sudah lunas. Selesaikan pembayaran biaya pendaftaran terlebih dahulu."}
+              </span>
+            </p>
+            <Link
+              href={`${base}/pembayaran`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-forest px-4 text-[13px] font-semibold text-white hover:bg-brand-800"
+            >
+              Ke Halaman Pembayaran
+              <ArrowRight size={14} />
+            </Link>
+          </div>
         )}
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -191,9 +214,9 @@ export default async function JadwalPage() {
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-wash px-4 py-2.5 text-[12px] font-medium text-forest">
-          <span className="inline-flex items-center gap-1.5"><CircleCheck size={14} />Kamera &amp; Audio Terdeteksi</span>
-          <span className="inline-flex items-center gap-1.5"><CircleCheck size={14} />Browser Kompatibel (Chrome/Edge/Safari)</span>
-          <span className="inline-flex items-center gap-1.5"><Wifi size={14} />Koneksi Stabil (24 Mbps)</span>
+          <span className="inline-flex items-center gap-1.5"><CircleCheck size={14} />Gunakan koneksi internet yang stabil</span>
+          <span className="inline-flex items-center gap-1.5"><CircleCheck size={14} />Browser: Chrome, Edge, atau Safari terbaru</span>
+          <span className="inline-flex items-center gap-1.5"><Wifi size={14} />Jangan menutup browser selama ujian</span>
           <span className="font-normal text-ink/80 sm:ml-auto">Perangkat: Laptop / PC &amp; Handphone</span>
         </div>
 
@@ -229,7 +252,7 @@ export default async function JadwalPage() {
             ))}
           </ol>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-            <span className="text-ink/75">Layanan Helpdesk Online Aktif Pukul 07:30 - 16:00 WIB</span>
+            <span className="text-ink/75">Helpdesk aktif {KONTAK.jam}</span>
             <a href={HELPDESK.wa} target="_blank" rel="noreferrer" className="font-semibold text-forest">Hubungi WhatsApp Panitia</a>
           </div>
         </section>

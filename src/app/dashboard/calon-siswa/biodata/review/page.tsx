@@ -174,7 +174,7 @@ export default async function ReviewPage() {
           locked={locked}
         >
           <Row label="Nama Lengkap Sesuai Akta / Ijazah">{profile.nama}</Row>
-          <Row label="Nomor Induk Kependudukan (NIK)" badge={<Badge lime>Terverifikasi Dukcapil</Badge>}>
+          <Row label="Nomor Induk Kependudukan (NIK)" badge={<Badge lime>Data dari Akun</Badge>}>
             {profile.nik}
           </Row>
           <Row label="Tempat, Tanggal Lahir">
@@ -225,7 +225,7 @@ export default async function ReviewPage() {
           <Row label="Nama Asal Sekolah" badge={<Badge>{d.status_sekolah}</Badge>}>
             {d.nama_sekolah}
           </Row>
-          <Row label="Nomor Induk Siswa Nasional (NISN)" badge={<Badge lime>Tercatat di Dapodik</Badge>}>
+          <Row label="Nomor Induk Siswa Nasional (NISN)" badge={<Badge lime>Diisi oleh Siswa</Badge>}>
             {d.nisn}
           </Row>
           <Row label="Tahun Kelulusan">

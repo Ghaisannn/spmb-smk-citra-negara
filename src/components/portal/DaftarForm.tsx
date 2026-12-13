@@ -169,7 +169,7 @@ export default function DaftarForm() {
         </Field>
 
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
-          <Field label="NIK (16 Digit)" htmlFor="nik" error={errors.nik}>
+          <Field label="NIK (16 Digit, sesuai Kartu Keluarga)" htmlFor="nik" error={errors.nik}>
             <IconInput
               id="nik"
               icon={<Contact size={18} />}

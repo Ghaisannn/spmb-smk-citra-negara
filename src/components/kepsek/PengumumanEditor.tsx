@@ -50,7 +50,7 @@ export default function PengumumanEditor(p: Props) {
   const [nomor, setNomor] = useState(p.draft.nomor);
   const [tanggal, setTanggal] = useState(p.draft.tanggal);
   const [sambutan, setSambutan] = useState(p.draft.sambutan);
-  const [busy, setBusy] = useState<"save" | "pub" | null>(null);
+  const [busy, setBusy] = useState<"save" | "pub" | "tarik" | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const terbit = p.draft.status === "terbit";
@@ -83,6 +83,22 @@ export default function PengumumanEditor(p: Props) {
       const r = await save();
       setMsg(r);
       if (r.ok) router.refresh();
+    } catch {
+      setMsg({ ok: false, text: "Tidak dapat terhubung ke server. Coba lagi." });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+    const onTarik = async () => {
+    if (!window.confirm("Tarik publikasi? Hasil seleksi dan surat akan hilang dari portal siswa, dan pengumuman kembali berstatus draf.")) return;
+    setBusy("tarik");
+    setMsg(null);
+    try {
+      const res = await fetch("/api/kepsek/publikasi", { method: "DELETE" });
+      const json = await res.json().catch(() => ({}));
+      setMsg({ ok: res.ok, text: json.message || (res.ok ? "Publikasi ditarik." : "Gagal menarik publikasi.") });
+      if (res.ok) router.refresh();
     } catch {
       setMsg({ ok: false, text: "Tidak dapat terhubung ke server. Coba lagi." });
     } finally {
@@ -218,7 +234,7 @@ export default function PengumumanEditor(p: Props) {
               Otorisasi Resmi Kepala Sekolah
             </h2>
             <p className="mt-2 text-[12.5px] leading-relaxed text-ink/70">
-              Penerbitan surat ini secara otomatis membuka akses pengecekan status mandiri calon siswa pada portal web publik dan mengirimkan notifikasi resmi via WhatsApp/Email.
+              Penerbitan surat ini secara otomatis membuka akses pengecekan status mandiri calon siswa pada portal web publik dan mengirimkan notifikasi resmi di portal siswa.
             </p>
 
             {msg && (
@@ -234,6 +250,16 @@ export default function PengumumanEditor(p: Props) {
               <Megaphone size={19} />
               {terbit ? "Sudah Dipublikasikan" : busy === "pub" ? "Memproses..." : "Publikasikan Pengumuman Sekarang"}
             </button>
+             {terbit && (
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={onTarik}
+                className="mt-2 flex h-11 w-full items-center justify-center rounded-lg bg-red-50 text-[13.5px] font-semibold text-[#c00000] transition enabled:hover:bg-red-100 disabled:opacity-60"
+              >
+                {busy === "tarik" ? "Memproses..." : "Tarik Publikasi"}
+              </button>
+            )}
             {!canPublish && !terbit && (
               <p className="mt-2 text-center text-[11.5px] text-ink/60">
                 Sahkan hasil seleksi di menu <Link href="/dashboard/kepsek/persetujuan" className="font-semibold text-forest hover:underline">Persetujuan Hasil</Link> terlebih dahulu.

@@ -21,6 +21,12 @@ import { getJenis } from "@/lib/berkas-config";
 import { PROGRAM_LAPORAN } from "@/lib/kepsek-config";
 import { getDraft, getPersetujuan, getRingkasan, getTren } from "@/lib/kepsek-data";
 import { kapasitasOf } from "@/lib/program-admin";
+import { Banknote, TriangleAlert, Wallet } from "lucide-react";
+import LiveRefresh from "@/components/kepsek/LiveRefresh";
+import { DonutChart, FunnelBars } from "@/components/kepsek/Charts";
+import { formatBatasLabel } from "@/lib/batas-config";
+import { getSemuaBayar, ringkasBayar } from "@/lib/pembayaran-admin";
+import { formatRupiah } from "@/lib/pembayaran-config";
 import type { ProgramKode } from "@/lib/program-data";
 
 export const metadata = { title: "Dashboard Kepala Sekolah | SMK Citra Negara" };
@@ -37,6 +43,18 @@ export default async function KepsekDashboard() {
     getPersetujuan(),
     getDraft(),
   ]);
+
+  const { rows: bayarRows, batasGlobal } = await getSemuaBayar();
+  const by = ringkasBayar(bayarRows);
+  const perhatian: { t: string; d: string; h: string; warna: string }[] = [];
+  if (by.lewat > 0)
+    perhatian.push({ t: `${by.lewat} siswa melewati batas pembayaran`, d: "Mereka tidak bisa mengunggah bukti sebelum diperpanjang panitia.", h: `${base}/pembayaran?status=lewat`, warna: "bg-red-50 text-[#c00000]" });
+  if (by.menunggu > 0)
+    perhatian.push({ t: `${by.menunggu} bukti pembayaran menunggu verifikasi`, d: `Senilai ${formatRupiah(by.danaMenunggu)} belum dikonfirmasi panitia.`, h: `${base}/pembayaran?status=menunggu`, warna: "bg-[#fff1b8] text-[#8a5a00]" });
+  if (r.biodata > r.terverifikasi)
+    perhatian.push({ t: `${r.biodata - r.terverifikasi} pendaftar belum lolos verifikasi berkas`, d: "Berkas masih diperiksa atau perlu diperbaiki siswa.", h: `${base}/monitoring`, warna: "bg-[#fff1b8] text-[#8a5a00]" });
+  if (pers.status === "menunggu" && r.diterima > 0)
+    perhatian.push({ t: `${r.diterima} siswa menunggu pengesahan Anda`, d: "Hasil seleksi siap ditinjau dan disahkan.", h: `${base}/persetujuan`, warna: "bg-chip text-forest" });
 
   const weekly = tren.labels.map((label, i) => ({ label, n: tren.daftar[i] }));
   const avg = weekly.reduce((a, w) => a + w.n, 0) / weekly.length;
@@ -79,6 +97,8 @@ export default async function KepsekDashboard() {
         Pantau rekapitulasi pendaftaran, progres evaluasi tes seleksi, dan kesiapan penetapan kelulusan calon siswa baru SMK Citra Negara secara real-time dan terstruktur.
       </p>
 
+      <div className="mt-3"><LiveRefresh /></div>
+
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total Pendaftar" icon={<UserPlus size={20} />} value={r.semua} unit="Siswa">
           <span className="inline-flex items-center gap-2"><span className="inline-flex items-center gap-1 rounded bg-chip px-1.5 py-0.5 text-[11px] font-bold text-forest"><TrendingUp size={11} />{kirimPct}%</span>formulir sudah terkirim</span>
@@ -93,6 +113,80 @@ export default async function KepsekDashboard() {
           Standby kuota rombel Gelombang 1
         </StatCard>
       </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Dana Terkumpul" icon={<Banknote size={20} />} value={formatRupiah(by.dana)} tone="bg-chip text-forest" valueClass="text-forest text-[26px]">
+          Potensi {formatRupiah(by.potensi)}
+        </StatCard>
+        <StatCard label="Pembayaran Lunas" icon={<Wallet size={20} />} value={by.lunas} unit="Siswa" tone="bg-chip text-forest" valueClass="text-forest">
+          {pct(by.lunas, by.total)}% dari {by.total} wajib bayar
+        </StatCard>
+        <StatCard label="Menunggu Verifikasi" icon={<ClipboardCheck size={20} />} value={by.menunggu} unit="Siswa" tone="bg-[#fff1b8] text-[#8a5a00]" valueClass="text-[#8a5a00]">
+          Senilai {formatRupiah(by.danaMenunggu)}
+        </StatCard>
+        <StatCard label="Belum Bayar / Lewat Batas" icon={<TriangleAlert size={20} />} value={by.belum + by.ditolak + by.lewat} unit="Siswa" tone="bg-red-100 text-[#c00000]" valueClass={by.lewat > 0 ? "text-[#c00000]" : "text-ink"}>
+          Batas: {batasGlobal ? formatBatasLabel(batasGlobal) : "belum diatur"}
+        </StatCard>
+      </div>
+
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section className={`${card} p-5 sm:p-6`}>
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="text-[20px] font-medium text-ink">Komposisi Pembayaran</h2>
+            <Link href={`${base}/pembayaran`} className="text-[12.5px] font-semibold text-forest hover:underline">Lihat detail</Link>
+          </div>
+          <div className="mt-4">
+            <DonutChart
+              center="siswa"
+              data={[
+                { label: "Lunas", n: by.lunas, color: "#005c34" },
+                { label: "Menunggu", n: by.menunggu, color: "#f5b800" },
+                { label: "Belum bayar", n: by.belum, color: "#9db5a6" },
+                { label: "Ditolak", n: by.ditolak, color: "#e8833a" },
+                { label: "Lewat batas", n: by.lewat, color: "#c00000" },
+              ]}
+            />
+          </div>
+        </section>
+
+        <section className={`${card} p-5 sm:p-6`}>
+          <h2 className="text-[20px] font-medium text-ink">Corong Pendaftaran</h2>
+          <p className="mt-0.5 text-[12.5px] text-ink/65">Berapa siswa yang bertahan di tiap tahap.</p>
+          <div className="mt-4">
+            <FunnelBars
+              rows={[
+                { label: "Akun terdaftar", n: r.semua },
+                { label: "Formulir terkirim", n: r.biodata },
+                { label: "Pembayaran lunas", n: by.lunas },
+                { label: "Berkas terverifikasi", n: r.terverifikasi },
+                { label: "Ujian CBT selesai", n: r.hadir },
+                { label: "Usulan diterima", n: r.diterima },
+              ]}
+            />
+          </div>
+        </section>
+      </div>
+
+      <section className={`${card} mt-6 p-5 sm:p-6`}>
+        <h2 className="flex items-center gap-2 text-[20px] font-medium text-ink">
+          <TriangleAlert size={19} className="text-[#8a5a00]" />
+          Perlu Perhatian
+        </h2>
+        <div className="mt-4 space-y-2.5">
+          {perhatian.length === 0 && (
+            <p className="rounded-lg bg-chip/50 px-4 py-4 text-center text-[13.5px] font-medium text-forest">Semua beres. Tidak ada yang perlu ditindaklanjuti saat ini.</p>
+          )}
+          {perhatian.map((p) => (
+            <Link key={p.t} href={p.h} className={`flex items-center justify-between gap-3 rounded-lg px-4 py-3 transition hover:opacity-90 ${p.warna}`}>
+              <span>
+                <span className="block text-[14px] font-semibold">{p.t}</span>
+                <span className="block text-[12.5px] opacity-80">{p.d}</span>
+              </span>
+              <ArrowRight size={16} className="shrink-0" />
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section className={`${card} p-5 sm:p-6`}>
@@ -145,7 +239,7 @@ export default async function KepsekDashboard() {
         </section>
       </div>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="mt-6">
         <section className={`${card} p-5 sm:p-6`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-[20px] font-medium text-ink"><FilePenLine size={19} className="text-forest" />Aktivitas Terkini Panitia SPMB</h2>
@@ -181,30 +275,6 @@ export default async function KepsekDashboard() {
           </Link>
         </section>
 
-        <section className={`${card} p-5 sm:p-6`}>
-          <h2 className="flex items-center gap-2 text-[20px] font-medium text-ink"><CircleCheck size={19} className="text-forest" />Status Alur Seleksi Gelombang 1</h2>
-          <p className="mt-1 text-[12.5px] leading-snug text-ink/65">Tahapan verifikasi teknis selesai. Tahap krusial berikutnya adalah persetujuan pleno oleh Kepala Sekolah.</p>
-          <div className="mt-4 space-y-2">
-            {alur.map((a) => (
-              <div key={a.t} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] ${a.st === "active" ? "bg-chip font-semibold text-forest" : a.st === "done" ? "bg-wash text-ink" : "bg-wash/60 text-ink/55"}`}>
-                {a.st === "todo" ? <span className="size-[18px] shrink-0 rounded-full border-2 border-ink/25" /> : <CircleCheck size={18} className="shrink-0 text-forest" />}
-                <span className="flex-1 leading-snug">{a.t}</span>
-                <span className={`shrink-0 text-[11.5px] ${a.st === "active" ? "rounded-full bg-white px-2 py-0.5 font-bold" : "font-medium"}`}>{a.s}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-4 rounded-xl bg-nav p-4 text-white">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-[16px] font-semibold leading-snug">{cta.t}</p>
-              <ClipboardCheck size={22} className="shrink-0" />
-            </div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-white/85">{cta.d}</p>
-            <Link href={cta.h} className="mt-3 flex h-11 items-center justify-center gap-2 rounded-lg bg-white text-[14px] font-semibold text-forest transition hover:bg-wash">
-              {cta.b} <ArrowRight size={15} />
-            </Link>
-          </div>
-        </section>
       </div>
     </div>
   );

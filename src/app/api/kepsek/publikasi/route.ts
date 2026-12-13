@@ -111,3 +111,43 @@ export async function POST() {
     return serverError("Kepsek publikasi", e);
   }
 }
+
+
+// Tarik publikasi: hasil seleksi dan surat hilang dari portal siswa, surat kembali menjadi draf.
+export async function DELETE() {
+  const session = await kepsekOnly();
+  if (!session) return unauthorized();
+
+  try {
+    const [dr] = await pool.query<RowDataPacket[]>(
+      "SELECT status, pengumuman_id FROM draft_sk WHERE id = 1"
+    );
+    const d = dr[0];
+    if (!d || d.status !== "terbit") {
+      return bad("Pengumuman belum dipublikasikan, jadi tidak ada yang perlu ditarik.", 409);
+    }
+
+    await pool.execute("UPDATE seleksi SET dipublikasi = 0");
+    if (d.pengumuman_id) {
+      await pool.execute("UPDATE pengumuman SET status = 'draft' WHERE id = ?", [d.pengumuman_id]);
+    }
+    await pool.execute("UPDATE draft_sk SET status = 'draft', published_at = NULL WHERE id = 1");
+    await pool.execute(
+      "INSERT INTO kepsek_log (jenis, judul, detail) VALUES ('pengumuman', 'Publikasi Ditarik', ?)",
+      [`Publikasi ditarik oleh ${session.nama}. Hasil seleksi tidak lagi tampil di portal siswa.`]
+    );
+
+    // Hapus notifikasi hasil lama agar tidak dobel saat dipublikasikan ulang.
+    try {
+      await pool.execute("DELETE FROM notifikasi WHERE jenis = 'hasil'");
+    } catch (e) {
+      console.error("Hapus notifikasi hasil gagal:", e);
+    }
+
+    return Response.json({
+      message: "Publikasi ditarik. Hasil seleksi tidak lagi tampil di portal siswa. Surat kembali menjadi draf dan dapat dipublikasikan ulang.",
+    });
+  } catch (e) {
+    return serverError("Kepsek tarik publikasi", e);
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Time24 from "./Time24";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -448,10 +449,10 @@ export default function JadwalManager({
             <TextBox id="j-tgl" type="date" value={form.tanggal} onChange={(e) => set("tanggal", e.target.value)} />
           </Field>
           <Field label="Waktu Mulai" required htmlFor="j-mulai">
-            <TextBox id="j-mulai" type="time" value={form.mulai} onChange={(e) => set("mulai", e.target.value)} />
+            <Time24 id="j-mulai" tall value={form.mulai} onChange={(v) => set("mulai", v)} />
           </Field>
           <Field label="Selesai" required htmlFor="j-selesai">
-            <TextBox id="j-selesai" type="time" value={form.selesai} onChange={(e) => set("selesai", e.target.value)} />
+            <Time24 id="j-selesai" tall value={form.selesai} onChange={(v) => set("selesai", v)} />
           </Field>
           <Field label="Kuota Peserta per Sesi" required htmlFor="j-kuota">
             <TextBox id="j-kuota" inputMode="numeric" value={form.kuota} onChange={(e) => set("kuota", e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="Contoh: 80" right={<span className="text-[12px]">Siswa</span>} />

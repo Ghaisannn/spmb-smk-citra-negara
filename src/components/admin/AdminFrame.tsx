@@ -17,6 +17,7 @@ import {
   User,
   UserCog,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ const base = "/dashboard/admin";
 const menu = [
   { label: "Dashboard", href: base, icon: LayoutDashboard, exact: true },
   { label: "Data Pendaftar", href: `${base}/data-pendaftar`, icon: Users },
+  { label: "Pembayaran", href: `${base}/pembayaran`, icon: Wallet },
   { label: "Verifikasi Berkas", href: `${base}/verifikasi`, icon: ClipboardCheck },
   { label: "Program Keahlian", href: `${base}/program`, icon: GraduationCap },
   { label: "Jadwal Tes & Bank Soal CBT", href: `${base}/jadwal-cbt`, icon: CalendarCheck },

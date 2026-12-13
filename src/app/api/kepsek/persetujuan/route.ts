@@ -11,6 +11,30 @@ export async function POST(request: Request) {
     const body = await request.json();
     const action = body.action;
 
+    
+    // Batalkan pengesahan atau buka kembali usulan yang dikembalikan ke panitia.
+    if (action === "batal") {
+      const [d0] = await pool.query<RowDataPacket[]>("SELECT status FROM draft_sk WHERE id = 1");
+      if (d0[0]?.status === "terbit") {
+        return bad("Hasil seleksi masih dipublikasikan. Tarik publikasi terlebih dahulu di menu Pengumuman.", 409);
+      }
+      const [p0] = await pool.query<RowDataPacket[]>("SELECT status FROM persetujuan_hasil WHERE id = 1");
+      if (!p0[0] || p0[0].status === "menunggu") {
+        return bad("Usulan belum disahkan atau dikembalikan, jadi tidak ada yang perlu dibatalkan.", 409);
+      }
+      const sebelumnya = p0[0].status === "disetujui" ? "Pengesahan Dibatalkan" : "Usulan Dibuka Kembali";
+      await pool.execute(
+        `UPDATE persetujuan_hasil
+         SET status = 'menunggu', keputusan_oleh = NULL, keputusan_at = NULL, catatan_revisi = NULL
+         WHERE id = 1`
+      );
+      await pool.execute(
+        "INSERT INTO kepsek_log (jenis, judul, detail) VALUES ('persetujuan', ?, ?)",
+        [sebelumnya, `${session.nama} mengembalikan usulan ke status menunggu pengesahan.`]
+      );
+      return Response.json({ message: "Berhasil. Usulan kembali ke status menunggu pengesahan." });
+    }
+
     const [dr] = await pool.query<RowDataPacket[]>("SELECT status FROM draft_sk WHERE id = 1");
     if (dr[0]?.status === "terbit") return bad("Hasil seleksi sudah dipublikasikan.", 409);
 

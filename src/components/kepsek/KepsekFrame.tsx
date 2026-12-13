@@ -13,6 +13,7 @@ import {
   Menu,
   Stamp,
   User,
+  Wallet,
   X,
 } from "lucide-react";
 
@@ -21,6 +22,7 @@ const base = "/dashboard/kepsek";
 const menu = [
   { label: "Dashboard", href: base, icon: LayoutDashboard, exact: true },
   { label: "Monitoring Seleksi", href: `${base}/monitoring`, icon: BarChart3 },
+  { label: "Pembayaran", href: `${base}/pembayaran`, icon: Wallet },
   { label: "Persetujuan Hasil", href: `${base}/persetujuan`, icon: Stamp },
   { label: "Laporan Penerimaan", href: `${base}/laporan`, icon: FileText },
   { label: "Pengumuman", href: `${base}/pengumuman`, icon: Megaphone },
@@ -63,7 +65,7 @@ export default function KepsekFrame({
 
       <p className="mt-6 px-7 text-[12px] font-medium uppercase tracking-wide text-ink/60">Menu Utama</p>
 
-      <nav className="mt-2 flex-1 space-y-1 overflow-y-auto px-5">
+      <nav className="kepsek-nav mt-2 flex-1 space-y-1 overflow-y-auto px-5">
         {menu.map(({ label, href, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);
           return (
@@ -145,7 +147,7 @@ export default function KepsekFrame({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="kepsek-main flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );

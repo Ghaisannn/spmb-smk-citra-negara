@@ -231,6 +231,16 @@ export async function mulaiPercobaan(userId: number): Promise<Hasil> {
         };
   }
 
+    // Ujian hanya untuk peserta yang pembayarannya sudah dinyatakan lunas.
+  const [pay] = await pool.query<RowDataPacket[]>("SELECT status FROM pembayaran WHERE user_id = ?", [userId]);
+  if (pay[0]?.status !== "lunas") {
+    return {
+      ok: false,
+      status: 403,
+      message: "Pembayaran biaya pendaftaran belum dinyatakan lunas. Selesaikan pembayaran terlebih dahulu untuk mengikuti ujian.",
+    };
+  }
+
   const sesi = await getSesiUntukSiswa(userId);
   if (!sesi || sesi.status !== "dibuka") {
     return { ok: false, status: 409, message: "Sesi ujian CBT belum dibuka oleh panitia." };

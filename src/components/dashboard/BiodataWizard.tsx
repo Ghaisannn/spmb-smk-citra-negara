@@ -280,7 +280,7 @@ export default function BiodataWizard({
               </span>
               <div>
                 <p className="text-[13.5px] font-bold text-ink">
-                  Validasi NIK Otomatis Terhubung ke Dukcapil
+                  Pastikan NIK Sesuai Kartu Keluarga
                 </p>
                 <p className="mt-0.5 text-[12.5px] text-ink/75">
                   Pastikan 16 digit NIK tidak keliru agar proses verifikasi berkas kelulusan tidak tertunda.
@@ -701,7 +701,7 @@ export default function BiodataWizard({
                   hint="Wajib Aktif"
                   htmlFor="nisn"
                   error={errors.nisn}
-                  help="Sesuai data Dapodik/Kemenag"
+                  help="10 digit, tertera di kartu NISN atau dari sekolah asal"
                 >
                   <TextBox
                     id="nisn"

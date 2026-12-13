@@ -2,6 +2,8 @@ import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
 import pool from "@/lib/db";
 import { getCurrentSession } from "@/lib/auth";
+import { getBatasSiswa } from "@/lib/batas-bayar";
+import { formatBatasLabel } from "@/lib/batas-config";
 import { getBiodataState } from "@/lib/biodata";
 import { notify } from "@/lib/notifikasi";
 import { NOTIF_HREF } from "@/lib/notifikasi-config";
@@ -60,6 +62,17 @@ export async function POST(request: Request) {
       return Response.json(
         { message: "Pembayaran Anda sedang diproses atau sudah lunas." },
         { status: 409 }
+      );
+    }
+
+    // Batas waktu pembayaran: setelah lewat, unggah bukti ditolak oleh server.
+    const { batas, epoch } = await getBatasSiswa(session.id);
+    if (batas && epoch !== null && Date.now() > epoch) {
+      return Response.json(
+        {
+          message: `Batas waktu pembayaran telah berakhir pada ${formatBatasLabel(batas)}. Hubungi panitia SPMB untuk perpanjangan.`,
+        },
+        { status: 403 }
       );
     }
 

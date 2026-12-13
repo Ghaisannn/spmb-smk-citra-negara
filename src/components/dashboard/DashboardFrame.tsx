@@ -89,7 +89,7 @@ export default function DashboardFrame({
         </div>
       </div>
 
-      <nav className="mt-4 flex-1 space-y-1 overflow-y-auto px-5">
+      <nav className="student-nav mt-4 flex-1 space-y-1 overflow-y-auto px-5">
         {menu.map(({ label, href, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);
           return (
@@ -174,7 +174,7 @@ export default function DashboardFrame({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="student-main flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );

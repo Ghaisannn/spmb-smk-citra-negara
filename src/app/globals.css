@@ -168,3 +168,125 @@ body {
     transform: translateX(4px);
   }
 }
+
+/* ===== Efek hover portal siswa ===== */
+.student-main div.grid[class*="xl:grid-cols-6"] > a,
+.student-main section > div.space-y-4 > div,
+.student-main article {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    background-color 0.2s ease;
+}
+
+.student-main :is(a, button)[class*="bg-forest"] {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.student-nav a {
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Kartu progres (hanya yang bisa diklik) */
+  .student-main div.grid[class*="xl:grid-cols-6"] > a:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(20, 114, 57, 0.14);
+  }
+
+  /* Kartu Langkah Selanjutnya */
+  .student-main section > div.space-y-4 > div:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(20, 114, 57, 0.12);
+  }
+
+  /* Kartu program, berkas, pengumuman */
+  .student-main article:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(20, 114, 57, 0.12);
+  }
+
+  /* Tombol hijau (kecuali nomor soal dan chip) */
+  .student-main
+    :is(a, button)[class*="bg-forest"]:not(:disabled):not([class*="size-10"]):not(
+      [class*="rounded-full"]
+    ):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0, 92, 52, 0.32);
+  }
+  .student-main
+    :is(a, button)[class*="bg-forest"]:not(:disabled):not([class*="size-10"]):not(
+      [class*="rounded-full"]
+    ):active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 92, 52, 0.25);
+  }
+
+  /* Menu sidebar yang tidak aktif */
+  .student-nav a:not([class*="bg-nav"]):hover {
+    transform: translateX(4px);
+  }
+}
+
+/* ===== Efek hover portal Kepsek ===== */
+.kepsek-main :is(
+    div.grid[class*="xl:grid-cols-4"],
+    div.grid[class*="lg:grid-cols-[1fr_1fr_1.7fr]"]
+  ) > *,
+.kepsek-main div[class*="bg-nav"][class*="rounded-xl"] {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
+}
+
+.kepsek-main :is(a, button)[class*="bg-forest"] {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.kepsek-nav a {
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Kartu statistik */
+  .kepsek-main :is(
+      div.grid[class*="xl:grid-cols-4"],
+      div.grid[class*="lg:grid-cols-[1fr_1fr_1.7fr]"]
+    ) > *:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(20, 114, 57, 0.14);
+  }
+
+  /* Kartu hijau pengesahan di Dashboard */
+  .kepsek-main div[class*="bg-nav"][class*="rounded-xl"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 92, 52, 0.28);
+  }
+
+  /* Tombol hijau */
+  .kepsek-main
+    :is(a, button)[class*="bg-forest"]:not(:disabled):not([class*="rounded-full"]):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0, 92, 52, 0.32);
+  }
+  .kepsek-main
+    :is(a, button)[class*="bg-forest"]:not(:disabled):not([class*="rounded-full"]):active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 92, 52, 0.25);
+  }
+
+  /* Menu sidebar yang tidak aktif */
+  .kepsek-nav a:not([class*="bg-nav"]):hover {
+    transform: translateX(4px);
+  }
+}

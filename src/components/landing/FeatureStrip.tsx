@@ -18,14 +18,14 @@ const features = [
   {
     icon: Laptop,
     title: "Tes Berbasis Komputer (CBT)",
-    desc: "Ujian tes online adaptif dan objektif yang mengukur potensi akademik serta kesesuaian minat kejuruan calon murid.",
+    desc: "Ujian online yang objektif untuk mengukur potensi akademik serta kesesuaian minat kejuruan, bisa dikerjakan dari laptop maupun handphone.",
     link: "Hasil Terukur",
   },
   {
     icon: MailCheck,
     title: "Pengumuman Digital Real-Time",
-    desc: "Akses surat hasil kelulusan resmi berkode QR langsung dari portal peserta pendaftaran secara instan dan akurat.",
-    link: "Unduh Surat Resmi",
+    desc: "Lihat hasil kelulusan dan cetak surat keputusan resmi langsung dari portal peserta, lengkap dengan notifikasi saat hasil diumumkan.",
+    link: "Lihat Surat Resmi",
   },
 ];
 

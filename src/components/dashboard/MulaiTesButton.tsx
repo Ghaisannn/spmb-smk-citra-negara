@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Clock, ListChecks, TriangleAlert } from "lucide-react";
 import Modal from "@/components/admin/Modal";
 
-export type ModeTes = "mulai" | "lanjut" | "selesai" | "tunggu" | "ditutup" | "penuh" | "kosong";
+export type ModeTes = "mulai" | "lanjut" | "selesai" | "tunggu" | "ditutup" | "penuh" | "kosong" | "bayar";
 
 const LABEL: Record<ModeTes, string> = {
   mulai: "Mulai Tes Sekarang",
@@ -15,6 +15,7 @@ const LABEL: Record<ModeTes, string> = {
   ditutup: "Sesi Telah Ditutup",
   penuh: "Kuota Sesi Penuh",
   kosong: "Belum Ada Jadwal CBT",
+  bayar: "Ujian Terkunci (Belum Lunas)",
 };
 
 const UJIAN = "/dashboard/calon-siswa/jadwal/ujian";

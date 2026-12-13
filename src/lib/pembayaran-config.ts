@@ -16,6 +16,7 @@ export const BANK_PENGIRIM = [
   "BSI",
   "CIMB Niaga",
   "Bank Lainnya",
+  "QRIS (Mobile Banking / e-Wallet)",
   "Dompet Digital (Dana / OVO / GoPay)",
 ] as const;
 

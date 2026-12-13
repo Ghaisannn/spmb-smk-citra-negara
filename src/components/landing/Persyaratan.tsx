@@ -63,7 +63,7 @@ export default function Persyaratan() {
               subtitle="Siapkan dokumen-dokumen berikut sebelum mengisi formulir digital SPMB"
             />
             <a
-              href="#"
+              href="/files/format-berkas.pdf" target="_blank" rel="noreferrer"
               className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-xl border border-brand-100 bg-white px-5 text-[13px] font-semibold text-brand-700 transition hover:bg-brand-100 md:self-auto"
             >
               <Download size={15} />

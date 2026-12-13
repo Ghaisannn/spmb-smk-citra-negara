@@ -84,6 +84,7 @@ export async function idsBelumCbt(): Promise<number[]> {
     `SELECT u.id FROM users u
      JOIN biodata b ON b.user_id = u.id AND b.status = 'terkirim'
      WHERE u.role = 'calon_siswa' AND u.status = 'aktif'
+       AND EXISTS (SELECT 1 FROM pembayaran p WHERE p.user_id = u.id AND p.status = 'lunas')
        AND NOT EXISTS (SELECT 1 FROM cbt_percobaan c WHERE c.user_id = u.id)`
   );
   return rows.map((r) => r.id as number);

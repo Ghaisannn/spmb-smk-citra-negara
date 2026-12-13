@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BatasBayar from "@/components/dashboard/BatasBayar";
 import { redirect } from "next/navigation";
 import {
   ArrowLeft,
@@ -12,7 +13,9 @@ import {
   XCircle,
 } from "lucide-react";
 import CopyButton from "@/components/dashboard/CopyButton";
+import MetodeBayar from "@/components/dashboard/MetodeBayar";
 import PembayaranForm from "@/components/dashboard/PembayaranForm";
+import QrisPanel from "@/components/dashboard/QrisPanel";
 import PrintButton from "@/components/dashboard/PrintButton";
 import { requireRole } from "@/lib/auth";
 import { getBiodataState } from "@/lib/biodata";
@@ -90,6 +93,10 @@ export default async function PembayaranPage() {
       <p className="mt-2 max-w-[640px] text-[15px] leading-relaxed text-ink/75">
         Formulir biodata Anda sudah terkirim. Selesaikan pembayaran biaya pendaftaran SPMB agar berkas Anda dapat diproses oleh panitia.
       </p>
+
+      <div className="mt-5">
+        <BatasBayar />
+        </div>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-6">
@@ -191,6 +198,8 @@ export default async function PembayaranPage() {
                   Biaya pendaftaran SPMB SMK Citra Negara Tahun Ajaran 2026/2027.
                 </p>
 
+                
+                <MetodeBayar qris={<QrisPanel jumlah={pay.jumlah} />}>
                 <div className="mt-6 flex items-center gap-3">
                   <span className="inline-flex size-9 items-center justify-center rounded-lg bg-chip text-forest">
                     <Landmark size={19} />
@@ -233,7 +242,9 @@ export default async function PembayaranPage() {
                     Cantumkan nomor registrasi pada berita transfer agar pembayaran mudah dicocokkan oleh panitia. Simpan bukti transfer, lalu unggah pada formulir konfirmasi di bawah.
                   </p>
                 </div>
+               </MetodeBayar>
               </section>
+              
 
               <section className={`${card} p-6 sm:p-8`}>
                 <h2 className="text-[20px] font-semibold text-ink">Konfirmasi Pembayaran</h2>

@@ -25,6 +25,8 @@ import { getPembayaran } from "@/lib/pembayaran";
 import { formatRupiah } from "@/lib/pembayaran-config";
 import { getProgramKode } from "@/lib/program";
 import { getSeleksi } from "@/lib/seleksi";
+import { JADWAL_RINGKAS as jadwal } from "@/lib/spmb-info";
+import BatasBayar from "@/components/dashboard/BatasBayar";
 
 export const metadata = { title: "Dashboard Calon Siswa | SMK Citra Negara" };
 
@@ -41,12 +43,6 @@ type Step = {
   href?: string;
 };
 
-const jadwal = [
-  { label: "Pendaftaran Online", date: "1 Feb – 31 Mar 2026", bold: true },
-  { label: "Verifikasi Berkas", date: "1 - 5 Apr 2026" },
-  { label: "Tes Minat & Bakat", date: "8 Apr 2026" },
-  { label: "Pengumuman Hasil", date: "12 Apr 2026" },
-];
 
 export default async function DashboardCalonSiswa() {
   const session = await requireRole("calon_siswa");
@@ -237,7 +233,7 @@ export default async function DashboardCalonSiswa() {
       icon: CalendarCheck,
       title: "Jadwal & Ujian Potensi",
       badge: undefined,
-      desc: "Pantau tanggal tes pemetaan minat dan wawancara daring/luring setelah berkas Anda dinyatakan lolos verifikasi.",
+      desc: "Pantau tanggal dan sesi ujian CBT, lalu kerjakan tes secara online dari laptop/PC maupun handphone saat panitia membuka sesi.",
       cta: "Lihat Jadwal",
       href: `${base}/jadwal`,
       primary: false,
@@ -303,6 +299,11 @@ export default async function DashboardCalonSiswa() {
           <div className="min-w-0 flex-1">
             <h2 className="text-[18px] font-semibold text-ink">{payInfo.title}</h2>
             <p className="mt-1 text-[14px] leading-relaxed text-ink/75">{payInfo.desc}</p>
+
+            <div className="mt-2">
+              <BatasBayar compact />
+              </div>
+              
           </div>
           <Link
             href={`${base}/pembayaran`}

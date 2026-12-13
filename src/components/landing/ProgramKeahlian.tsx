@@ -76,10 +76,10 @@ export default function ProgramKeahlian() {
                   <div className="my-3 h-px bg-white/50" />
                   <p className="text-[13px] text-white/90">{desc}</p>
                   <a
-                    href="#"
+                    href="/daftar"
                     className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-white"
                   >
-                    Selengkapnya
+                   Daftar ke Jurusan Ini
                     <ArrowRight size={14} />
                   </a>
                 </div>

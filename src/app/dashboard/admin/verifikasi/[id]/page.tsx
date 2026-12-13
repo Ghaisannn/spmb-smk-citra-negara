@@ -182,7 +182,7 @@ export default async function DetailPendaftarPage({
                 <p className="mt-1 font-mono text-[11.5px] text-ink/65">{profile.nik}</p>
                 <p className="mt-1 flex items-center gap-1 text-[11.5px] font-medium text-forest">
                   <CircleCheck size={13} />
-                  Terverifikasi Dukcapil Kota Depok
+                 Cocokkan dengan Kartu Keluarga
                 </p>
               </div>
             </div>

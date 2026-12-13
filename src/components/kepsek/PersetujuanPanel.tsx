@@ -32,7 +32,7 @@ export default function PersetujuanPanel(p: Props) {
   const [dlg, setDlg] = useState(false);
   const [alasan, setAlasan] = useState("");
 
-  const send = async (action: "setuju" | "revisi") => {
+ const send = async (action: "setuju" | "revisi" | "batal") => {
     setBusy(true);
     setMsg(null);
     try {
@@ -105,6 +105,26 @@ export default function PersetujuanPanel(p: Props) {
                   {p.keputusanAt ? `Disahkan pada ${waktu(p.keputusanAt)}. ` : ""}
                   {p.terbit ? "Siswa sudah dapat melihat hasilnya." : "Lanjutkan ke menu Pengumuman untuk menerbitkan surat."}
                 </p>
+                  {!p.terbit ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      if (window.confirm("Batalkan pengesahan? Usulan kembali ke status menunggu pengesahan.")) send("batal");
+                    }}
+                    className="mt-3 inline-flex h-9 items-center rounded-md bg-white px-3.5 text-[12.5px] font-semibold text-[#c00000] transition hover:bg-red-50 disabled:opacity-60"
+                  >
+                    {busy ? "Memproses..." : "Batalkan Pengesahan"}
+                  </button>
+                ) : (
+                  <p className="mt-2 text-[11.5px] text-ink/65">
+                    Untuk membatalkan, tarik publikasi terlebih dahulu di menu{" "}
+                    <Link href="/dashboard/kepsek/pengumuman" className="font-semibold text-forest hover:underline">Pengumuman</Link>.
+                  </p>
+                )}
+                {msg && !msg.ok && (
+                  <p className="mt-2 rounded bg-red-50 px-3 py-2 text-[12px] text-[#c00000]">{msg.text}</p>
+                )}
               </div>
             </div>
           )}
@@ -114,6 +134,19 @@ export default function PersetujuanPanel(p: Props) {
               <p className="text-[14px] font-semibold text-[#c00000]">Dikembalikan ke Panitia untuk Revisi</p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-ink/80">{p.catatanRevisi}</p>
               <p className="mt-2 text-[11.5px] text-ink/60">Menunggu panitia mengajukan ulang usulan.</p>
+            <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (window.confirm("Buka kembali usulan ini agar dapat disahkan?")) send("batal");
+                }}
+                className="mt-3 inline-flex h-9 items-center rounded-md bg-white px-3.5 text-[12.5px] font-semibold text-forest transition hover:bg-wash disabled:opacity-60"
+              >
+                {busy ? "Memproses..." : "Buka Kembali Usulan"}
+              </button>
+              {msg && !msg.ok && (
+                <p className="mt-2 rounded bg-white px-3 py-2 text-[12px] text-[#c00000]">{msg.text}</p>
+              )}
             </div>
           )}
 
@@ -169,7 +202,7 @@ export default function PersetujuanPanel(p: Props) {
           Prosedur Penerbitan SK:
         </p>
         <ul className="mt-3 space-y-2.5 text-[12.5px] leading-relaxed text-ink/75">
-          <li className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-forest" />Pengesahan memicu pengiriman notifikasi kelulusan via WhatsApp API &amp; Email peserta.</li>
+          <li className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-forest" />Pengesahan memicu pengiriman notifikasi kelulusan di portal peserta</li>
           <li className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-forest" />Siswa lolos diberikan waktu 5 hari kerja untuk proses Daftar Ulang.</li>
           <li className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-forest" />Calon cadangan akan dihubungi otomatis jika kuota rombel belum terpenuhi.</li>
         </ul>

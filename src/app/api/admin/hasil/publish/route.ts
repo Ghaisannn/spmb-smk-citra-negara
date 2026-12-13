@@ -13,6 +13,17 @@ export async function POST(request: Request) {
 
     if (b.unpublish === true) {
       await pool.execute("UPDATE seleksi SET dipublikasi = 0");
+       // Samakan dengan sisi Kepala Sekolah: surat kembali menjadi draf.
+      const [dr] = await pool.query<RowDataPacket[]>("SELECT pengumuman_id FROM draft_sk WHERE id = 1");
+      if (dr[0]?.pengumuman_id) {
+        await pool.execute("UPDATE pengumuman SET status = 'draft' WHERE id = ?", [dr[0].pengumuman_id]);
+      }
+      await pool.execute("UPDATE draft_sk SET status = 'draft', published_at = NULL WHERE id = 1");
+      try {
+        await pool.execute("DELETE FROM notifikasi WHERE jenis = 'hasil'");
+      } catch (e) {
+        console.error("Hapus notifikasi hasil gagal:", e);
+      }
       return Response.json({
         message: "Publikasi ditarik. Siswa kembali melihat status belum diumumkan.",
       });

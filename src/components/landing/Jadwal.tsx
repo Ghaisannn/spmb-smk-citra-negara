@@ -1,4 +1,5 @@
 import { CalendarCheck, ClipboardCheck, Megaphone, MonitorCheck } from "lucide-react";
+import { JADWAL } from "@/lib/spmb-info";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -10,7 +11,7 @@ const schedule = [
     active: true,
     title: "Pendaftaran Dibuka",
     desc: "Pengisian formulir online, pembuatan akun siswa, dan penyerahan pindaian berkas persyaratan.",
-    date: "01 Januari – 28 Februari 2026",
+    date: JADWAL.pendaftaran.panjang,
   },
   {
     icon: ClipboardCheck,
@@ -18,15 +19,15 @@ const schedule = [
     active: false,
     title: "Verifikasi Berkas",
     desc: "Pemeriksaan menyeluruh keabsahan berkas oleh tim panitia SPMB dan penerbitan kartu tes CBT.",
-    date: "01 Maret – 10 Maret 2026",
+    date: JADWAL.verifikasi.panjang,
   },
   {
     icon: MonitorCheck,
     status: "Akan Datang",
     active: false,
     title: "Ujian Tes Seleksi (CBT)",
-    desc: "Pelaksanaan Computer Based Test meliputi Matematika Dasar, Bhs. Inggris, & Peminatan.",
-    date: "15 Maret – 17 Maret 2026",
+    desc: "Computer Based Test online: 50 soal pilihan ganda meliputi Matematika, Bahasa Indonesia, Bahasa Inggris, Potensi Skolastik, dan Minat Bakat.",
+    date: JADWAL.cbt.panjang,
   },
   {
     icon: Megaphone,
@@ -34,7 +35,7 @@ const schedule = [
     active: false,
     title: "Pengumuman Kelulusan",
     desc: "Publikasi Surat Keputusan Penerimaan resmi kelulusan di portal peserta serta jadwal resmi daftar ulang.",
-    date: "22 Maret 2026 (Pukul 09.00 WIB)",
+    date: JADWAL.pengumuman.panjang,
   },
 ];
 
